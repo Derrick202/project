@@ -16,14 +16,11 @@ from pipeline import TARGET, build_dataset, find_csvs, train_models
 DATA_DIR = Path(__file__).parent / "data"
 PAGES = ["Overview", "Neighborhoods", "Market map", "Model", "Price predictor"]
 
-st.set_page_config(page_title="Baires · Real estate intelligence", page_icon="🏙️",
+st.set_page_config(page_title="Baires · Real estate intelligence", page_icon="🏠",
                    layout="wide", initial_sidebar_state="collapsed")
 st.markdown(f"<style>{ui.CSS}</style>", unsafe_allow_html=True)
 
 
-# --------------------------------------------------------------------------
-# Data + model (cached so the heavy work happens once)
-# --------------------------------------------------------------------------
 @st.cache_resource(show_spinner="Reading and cleaning the data...")
 def load_from_folder(folder: str) -> dict:
     return build_dataset([pd.read_csv(p) for p in find_csvs(folder)])
@@ -59,9 +56,6 @@ def get_data() -> dict:
     return load_from_uploads(tuple(u.getvalue() for u in uploads))
 
 
-# --------------------------------------------------------------------------
-# Header: logo, page tabs and filters
-# --------------------------------------------------------------------------
 def pick_page() -> str:
     if hasattr(st, "segmented_control"):
         sel = st.segmented_control("Page", PAGES, default=PAGES[0], key="page_choice",
@@ -99,9 +93,6 @@ def apply_filters(full: pd.DataFrame, ctx: dict, prov: str, ptype: str, tier: st
     return df
 
 
-# --------------------------------------------------------------------------
-# Right-hand panels
-# --------------------------------------------------------------------------
 def _ask(idx=None):
     """Callback for the question buttons and the text box (runs before the rerun)."""
     df, data = st.session_state["_ctx"]
@@ -162,9 +153,6 @@ def predictor_inputs(apts: pd.DataFrame) -> tuple:
     return hood, float(surface), ptype, province, lat, lon
 
 
-# --------------------------------------------------------------------------
-# Main
-# --------------------------------------------------------------------------
 def main():
     data = get_data()
     full = data["real_estate"]
